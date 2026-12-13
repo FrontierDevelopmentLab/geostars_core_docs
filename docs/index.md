@@ -1,3 +1,11 @@
+---
+layout: default
+title: Home
+kicker: "GeoSTARS Core · Overview"
+description: "Modular Python foundation for Earth Observation (EO) geospatial analysis workflows, multi-mode answer validation, containerized Agent Skills, and local MCP servers."
+toc: true
+---
+
 # `geostars_core` Documentation
 
 Modular Python foundation for Earth Observation (EO) geospatial analysis workflows, multi-mode answer validation, [Agent Skills](https://agentskills.io/)-compatible containerized skills, and local containerized Model Context Protocol (MCP) servers.

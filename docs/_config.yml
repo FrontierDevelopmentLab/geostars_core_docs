@@ -1,0 +1,58 @@
+title: "geostars_core Documentation"
+description: >-
+  Modular Python foundation for Earth Observation (EO) geospatial analysis
+  workflows, multi-mode answer validation, containerized Agent Skills, and
+  local containerized Model Context Protocol (MCP) servers.
+
+url: "https://frontierdevelopmentlab.github.io"
+baseurl: "/geostars_core_docs"
+repository: "FrontierDevelopmentLab/geostars_core_docs"
+lang: "en"
+
+# Build settings (GitHub Pages compatible)
+theme: null
+markdown: kramdown
+highlighter: rouge
+
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: "highlight"
+    span:
+      line_numbers: false
+    block:
+      line_numbers: false
+  math_engine: mathjax
+
+# Only compile Markdown files that explicitly declare YAML front matter
+# (index.md, validation.md, benchmarks.md, spec.md, 404.md).
+# All generated Markdown artifacts inside example_* folders remain static .md
+# files so every .md link inside the pre-built HTML report bundles stays valid.
+optional_front_matter:
+  enabled: false
+
+relative_links:
+  enabled: true
+  collections: false
+
+plugins:
+  - jekyll-relative-links
+  - jekyll-seo-tag
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+  - .sass-cache
+  - .jekyll-cache
+  - _site

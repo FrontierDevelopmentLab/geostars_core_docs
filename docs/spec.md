@@ -1,3 +1,11 @@
+---
+layout: default
+title: Technical Specification
+kicker: "Architecture & Contracts · geostars_core"
+description: "Complete reproducible specification of geostars_core, architectural invariants, repository layout, shared interfaces, Docker/installer contracts, and version changelog."
+toc: true
+---
+
 # `geostars_core` Technical Specification
 
 ## 1. Overview & Design Principles
