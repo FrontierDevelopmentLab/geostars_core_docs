@@ -43,12 +43,12 @@ ALL_ARMS = [
 def badge_html(status: str) -> str:
     s = (status or "unknown").lower()
     colors = {
-        "pass": ("#ecfccb", "#3f6212", "#bef264"),
-        "warn": ("#fef3c7", "#b45309", "#fde68a"),
-        "fail": ("#ffe4e6", "#be123c", "#fecdd3"),
-        "skip": ("#eeeae1", "#465462", "#d6cfc0"),
+        "pass": ("rgba(34,197,94,0.14)", "#22C55E", "rgba(34,197,94,0.34)"),
+        "warn": ("rgba(245,158,11,0.14)", "#F59E0B", "rgba(245,158,11,0.34)"),
+        "fail": ("rgba(239,68,68,0.14)", "#F87171", "rgba(239,68,68,0.34)"),
+        "skip": ("rgba(100,116,139,0.15)", "#94A3B8", "rgba(100,116,139,0.32)"),
     }
-    bg, fg, bd = colors.get(s, ("#f1ede4", "#465462", "#ded8cc"))
+    bg, fg, bd = colors.get(s, ("#162033", "#94A3B8", "rgba(148,163,184,0.22)"))
     return (
         f'<span style="display:inline-block;padding:2px 8px;border-radius:999px;'
         f'background:{bg};color:{fg};border:1px solid {bd};font-family:\'JetBrains Mono\',monospace;'
@@ -170,26 +170,220 @@ def main() -> None:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>q0005 Master Portal — 15 Arms Benchmark &amp; 60 GeoSTARS Validation Reports</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
-body {{ margin:0; font-family:'DM Sans',system-ui,sans-serif; background:#f6f4ef; color:#18222c; line-height:1.55; }}
-main {{ max-width:1520px; margin:0 auto; padding:28px 24px 60px; }}
-.hero {{ background:#fffdf8; border:1px solid #ded8cc; border-top:4px solid #0369a1; border-radius:12px; padding:24px 28px; margin-bottom:22px; }}
-.kicker {{ font-family:'JetBrains Mono',monospace; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:#0369a1; font-weight:600; }}
-h1 {{ font-family:'Instrument Serif',Georgia,serif; font-size:2.35rem; font-weight:400; margin:6px 0 10px; }}
-h2 {{ font-family:'Instrument Serif',Georgia,serif; font-size:1.7rem; font-weight:400; margin:0 0 12px; border-bottom:1px solid #ded8cc; padding-bottom:8px; }}
-.card {{ background:#fffdf8; border:1px solid #ded8cc; border-radius:12px; padding:22px 24px; margin-bottom:22px; overflow-x:auto; }}
-.cta-row {{ display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; }}
-.cta {{ display:inline-block; padding:9px 16px; border-radius:8px; background:#0369a1; color:#fff !important; font-weight:600; text-decoration:none; font-size:0.9rem; }}
-.cta.secondary {{ background:#0f766e; }}
-.cta.outline {{ background:#f1ede4; color:#18222c !important; border:1px solid #c7bfb0; }}
-table {{ width:100%; border-collapse:collapse; font-size:0.85rem; }}
-th, td {{ padding:10px 10px; border-bottom:1px solid #ded8cc; text-align:left; vertical-align:top; }}
-th {{ background:#f1ede4; font-weight:600; white-space:nowrap; }}
-a:not(.gs-help):not(.cta) {{ color:#0369a1; text-decoration:none; font-weight:500; }}
-a:not(.gs-help):not(.cta):hover {{ text-decoration:underline; }}
-code {{ font-family:'JetBrains Mono',monospace; font-size:0.8rem; }}
-pre.prompt {{ margin:0; padding:12px 14px; background:#faf7f1; border:1px solid #ded8cc; border-left:4px solid #0369a1; border-radius:6px; white-space:pre-wrap; font-family:'DM Sans',system-ui,sans-serif; font-size:0.9rem; }}
+
+:root {{
+  color-scheme: dark;
+  --gs-bg: #070B14;
+  --gs-footer-bg: #05080F;
+  --gs-chrome-bg: rgba(7, 11, 20, 0.86);
+  --gs-surface: #101726;
+  --gs-surface-elevated: #162033;
+  --gs-surface-terminal: #0B1120;
+  --gs-light-frame: #F8FAFC;
+  --gs-border: rgba(148, 163, 184, 0.16);
+  --gs-border-strong: rgba(148, 163, 184, 0.28);
+  --gs-row-stripe: rgba(255, 255, 255, 0.015);
+  --gs-row-hover: rgba(255, 255, 255, 0.03);
+  --gs-text: #F1F5F9;
+  --gs-text-muted: #94A3B8;
+  --gs-text-dim: #64748B;
+  --gs-light-frame-text: #0F172A;
+  --gs-accent: #14B8A6;
+  --gs-accent-bright: #00C896;
+  --gs-accent-soft: rgba(20, 184, 166, 0.14);
+  --gs-accent-border: rgba(20, 184, 166, 0.36);
+  --gs-accent-2: #38BDF8;
+  --gs-accent-2-deep: #0EA5E9;
+  --gs-accent-2-soft: rgba(56, 189, 248, 0.14);
+  --gs-accent-2-border: rgba(56, 189, 248, 0.36);
+  --gs-accent-ink: #070B14;
+  --gs-pass: #22C55E;
+  --gs-pass-bg: rgba(34, 197, 94, 0.14);
+  --gs-pass-border: rgba(34, 197, 94, 0.34);
+  --gs-warn: #F59E0B;
+  --gs-warn-bg: rgba(245, 158, 11, 0.14);
+  --gs-warn-border: rgba(245, 158, 11, 0.34);
+  --gs-fail: #EF4444;
+  --gs-fail-text: #F87171;
+  --gs-fail-bg: rgba(239, 68, 68, 0.14);
+  --gs-fail-border: rgba(239, 68, 68, 0.34);
+  --gs-skip: #64748B;
+  --gs-skip-text: #94A3B8;
+  --gs-skip-bg: rgba(100, 116, 139, 0.15);
+  --gs-skip-border: rgba(100, 116, 139, 0.32);
+  --gs-run: #38BDF8;
+  --gs-run-bg: rgba(56, 189, 248, 0.14);
+  --gs-run-border: rgba(56, 189, 248, 0.36);
+  --gs-radius-xs: 4px;
+  --gs-radius-sm: 8px;
+  --gs-radius-md: 12px;
+  --gs-radius-lg: 16px;
+  --gs-shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --gs-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --gs-font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --gs-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}}
+
+* {{ box-sizing: border-box; }}
+body {{
+  margin: 0;
+  font-family: var(--gs-font-sans);
+  background-color: var(--gs-bg);
+  background-image:
+    radial-gradient(circle at 88% 4%, rgba(56, 189, 248, 0.08), transparent 40%),
+    radial-gradient(circle at 12% 28%, rgba(20, 184, 166, 0.06), transparent 36%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  color: var(--gs-text);
+  line-height: 1.6;
+}}
+.gs-patch {{ flex-shrink: 0; display: inline-block; vertical-align: middle; margin-right: 10px; }}
+main {{ max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }}
+.hero {{
+  background:
+    radial-gradient(circle at 92% 0%, rgba(56, 189, 248, 0.14), rgba(20, 184, 166, 0.08) 38%, transparent 70%),
+    var(--gs-surface);
+  border: 1px solid var(--gs-border);
+  border-top: 3px solid var(--gs-accent);
+  border-radius: var(--gs-radius-lg);
+  padding: 26px 30px;
+  margin-bottom: 22px;
+  box-shadow: var(--gs-shadow-card);
+}}
+.kicker {{
+  font-family: var(--gs-font-mono);
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gs-accent);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}}
+h1 {{
+  font-family: var(--gs-font-sans);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  margin: 10px 0 10px;
+  color: var(--gs-text);
+}}
+h2 {{
+  font-family: var(--gs-font-sans);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--gs-border);
+  padding-bottom: 10px;
+  color: var(--gs-text);
+}}
+.card {{
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+  box-shadow: var(--gs-shadow-card);
+}}
+.cta-row {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }}
+.cta {{
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--gs-accent);
+  color: var(--gs-accent-ink) !important;
+  border: 1px solid var(--gs-accent);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.86rem;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}}
+.cta:hover {{ background: var(--gs-accent-bright); border-color: var(--gs-accent-bright); }}
+.cta.secondary {{
+  background: var(--gs-surface-elevated);
+  color: var(--gs-accent) !important;
+  border: 1px solid var(--gs-accent-border);
+}}
+.cta.secondary:hover {{
+  border-color: var(--gs-accent);
+  box-shadow: 0 0 18px rgba(20, 184, 166, 0.18);
+}}
+.cta.outline {{
+  background: var(--gs-surface-elevated);
+  color: var(--gs-text) !important;
+  border: 1px solid var(--gs-border-strong);
+}}
+.cta.outline:hover {{
+  border-color: var(--gs-accent-2);
+  color: var(--gs-accent-2) !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+}}
+table {{ width: 100%; border-collapse: collapse; font-size: 0.85rem; }}
+th, td {{
+  padding: 10px 11px;
+  border-bottom: 1px solid var(--gs-border);
+  text-align: left;
+  vertical-align: top;
+  color: var(--gs-text);
+}}
+th {{
+  background: var(--gs-surface-elevated);
+  border-bottom: 1px solid var(--gs-border-strong);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gs-text-muted);
+  white-space: nowrap;
+}}
+tbody tr:nth-child(even) {{ background: var(--gs-row-stripe); }}
+tbody tr:hover {{ background: var(--gs-row-hover); }}
+a:not(.gs-help):not(.cta) {{ color: var(--gs-accent-2); text-decoration: none; font-weight: 500; }}
+a:not(.gs-help):not(.cta):hover {{ color: var(--gs-accent-bright); text-decoration: underline; }}
+code {{
+  font-family: var(--gs-font-mono);
+  font-size: 0.8rem;
+  background: var(--gs-surface-elevated);
+  color: var(--gs-accent-2);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  padding: 2px 6px;
+  border-radius: var(--gs-radius-xs);
+}}
+pre.prompt {{
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--gs-surface-terminal);
+  border: 1px solid var(--gs-border);
+  border-left: 3px solid var(--gs-accent);
+  border-radius: var(--gs-radius-md);
+  white-space: pre-wrap;
+  font-family: var(--gs-font-sans);
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--gs-text);
+}}
+.portal-footer {{
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: var(--gs-footer-bg);
+  border: 1px solid var(--gs-border);
+  border-radius: var(--gs-radius-md);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--gs-text-muted);
+}}
+@media (max-width: 640px) {{
+  main {{ padding: 14px 12px 40px; }}
+  .hero, .card {{ padding: 16px; }}
+}}
+
 {HELP_POPOVER_CSS}
 </style>
 </head>
@@ -198,7 +392,7 @@ pre.prompt {{ margin:0; padding:12px 14px; background:#faf7f1; border:1px solid 
   <header class="hero">
     <div class="kicker">GeoSTARS EOQA Complete Evaluation · q0005 · Hrvatska Kostajnica Landslide (March 2018)</div>
     <h1>15-Arm Benchmark Scorecard &amp; 60 Multi-Mode Validation Reports (15 &times; 4)</h1>
-    <p style="margin:0;color:#465462;">Supervised ground-truth <code>R1</code>&ndash;<code>R7</code> benchmark evaluation across all 15 built-in GeoSTARS/EVE arms paired with 60 reference-free GeoSTARS validation audits across all 4 validation modes (<code>gee_pipeline</code>, <code>literature_synthesis</code>, <code>conceptual_eo</code>, <code>tool_trace</code>).</p>
+    <p style="margin:0;color:#94A3B8;">Supervised ground-truth <code>R1</code>&ndash;<code>R7</code> benchmark evaluation across all 15 built-in GeoSTARS/EVE arms paired with 60 reference-free GeoSTARS validation audits across all 4 validation modes (<code>gee_pipeline</code>, <code>literature_synthesis</code>, <code>conceptual_eo</code>, <code>tool_trace</code>).</p>
     <div class="cta-row">
       <a class="cta" href="benchmark/benchmark_report.html">Open R1&ndash;R7 Benchmark Report &rarr;</a>
       <a class="cta secondary" href="summary_report.md">Open Markdown Summary Dossier</a>
@@ -216,7 +410,7 @@ pre.prompt {{ margin:0; padding:12px 14px; background:#faf7f1; border:1px solid 
 
   <section class="card">
     <h2>Unified 15 Arms &times; 4 Validation Modes Matrix (60 Validation Reports + R1&ndash;R6 Scores) {h_matrix}</h2>
-    <p style="margin:0 0 12px;font-size:0.87rem;color:#465462;">
+    <p style="margin:0 0 12px;font-size:0.87rem;color:#94A3B8;">
       <strong>Supervised Benchmark Rubrics (<code>R1</code>&ndash;<code>R7</code>)</strong> grade candidate answers against the ground-truth <code>answer</code> in <code>data/eoqa_benchmark.json</code>
       (<a href="benchmark/benchmark_report.html">full R1&ndash;R7 report</a> {h_bench}).
       <strong>Reference-Free Validations</strong> audit each arm's output with <code>ground_truth = null</code> across every GeoSTARS validation profile.

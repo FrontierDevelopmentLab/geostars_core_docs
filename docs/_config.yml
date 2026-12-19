@@ -28,7 +28,7 @@ kramdown:
   math_engine: mathjax
 
 # Only compile Markdown files that explicitly declare YAML front matter
-# (index.md, validation.md, benchmarks.md, spec.md, 404.md).
+# (index.md, validation.md, benchmarks.md, spec.md, style.md, style_jekyll.md, 404.md).
 # All generated Markdown artifacts inside example_* folders remain static .md
 # files so every .md link inside the pre-built HTML report bundles stays valid.
 optional_front_matter:

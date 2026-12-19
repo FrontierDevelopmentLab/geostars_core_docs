@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  /* 1. Wrap markdown tables for horizontal scroll without clipping */
+  /* 1. Wrap markdown tables for horizontal scroll without breaking page width */
   function enhanceTables() {
     document.querySelectorAll('.prose table').forEach(function (table) {
       if (table.parentElement && table.parentElement.classList.contains('table-scroll')) {
@@ -17,7 +17,7 @@
     });
   }
 
-  /* 2. Upgrade fenced ```mermaid blocks into rendered Mermaid v11 diagrams */
+  /* 2. Upgrade fenced ```mermaid blocks into rendered Mermaid v11 diagrams inside #F8FAFC light-frame */
   function enhanceMermaid() {
     var codeBlocks = document.querySelectorAll(
       '.prose pre > code.language-mermaid, .prose .language-mermaid pre > code'
@@ -32,8 +32,8 @@
       if (!container) return;
 
       var wrap = document.createElement('div');
-      wrap.className = 'mermaid-wrap';
-      var diagram = document.createElement('div');
+      wrap.className = 'mermaid-wrap light-frame';
+      var diagram = document.createElement('pre');
       diagram.className = 'mermaid';
       diagram.textContent = codeEl.textContent;
       wrap.appendChild(diagram);
@@ -47,14 +47,19 @@
         securityLevel: 'strict',
         theme: 'base',
         themeVariables: {
-          primaryColor: '#e0f2fe',
-          primaryTextColor: '#1a2430',
-          primaryBorderColor: '#0369a1',
-          lineColor: '#5b6775',
-          secondaryColor: '#f1ede4',
-          tertiaryColor: '#faf7f1',
-          fontFamily: "'DM Sans', system-ui, sans-serif",
-          fontSize: '14px'
+          primaryColor: '#E6FAF7',
+          primaryBorderColor: '#0F766E',
+          primaryTextColor: '#0F172A',
+          lineColor: '#334155',
+          secondaryColor: '#E0F2FE',
+          tertiaryColor: '#F1F5F9',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: '13px'
+        },
+        flowchart: {
+          htmlLabels: false,
+          curve: 'basis',
+          padding: 16
         }
       });
       window.mermaid.run({ nodes: nodes });
@@ -94,7 +99,60 @@
     });
   }
 
-  /* 4. Build sticky "On this page" table of contents from h2/h3 headings */
+  /* 4. Style canonical GeoSTARS check codes (e.g. INT-01, ENT-03, CAL-04, LIT-00..07) */
+  function enhanceCheckCodes() {
+    var checkCodeRe = /^[A-Z]{3}-\d{2}(?:\.\.\d{2})?$/;
+    document.querySelectorAll('.prose code').forEach(function (el) {
+      if (el.closest('pre')) return;
+      var text = el.textContent.trim();
+      if (checkCodeRe.test(text)) {
+        el.classList.add('check-code');
+      }
+    });
+  }
+
+  /* 5. Classify note / caveat blockquotes without altering prose */
+  function enhanceCallouts() {
+    document.querySelectorAll('.prose blockquote').forEach(function (bq) {
+      var lead = bq.textContent.trim();
+      if (/^(?:caveat|warning|caution|important)\b/i.test(lead)) {
+        bq.classList.add('callout--amber');
+      } else if (/^(?:note|tip|reference)\b/i.test(lead)) {
+        bq.classList.add('callout--note');
+      }
+    });
+  }
+
+  /* 6. Guard wide inline MathJax expressions against horizontal overflow without adding scrollbars to short symbols */
+  function enhanceInlineMath() {
+    function checkOverflow() {
+      var card = document.querySelector('.doc-card');
+      if (!card) return;
+      var cardRect = card.getBoundingClientRect();
+      var maxInlineWidth = Math.max(200, cardRect.width - 48);
+      document.querySelectorAll('.prose mjx-container:not([display="true"])').forEach(function (el) {
+        el.classList.remove('mjx-scroll');
+        var parentW = el.parentElement ? el.parentElement.clientWidth : maxInlineWidth;
+        var limit = Math.min(maxInlineWidth, parentW > 0 ? parentW : maxInlineWidth);
+        if (el.getBoundingClientRect().width > limit - 4) {
+          el.classList.add('mjx-scroll');
+        }
+      });
+    }
+
+    function hookMathJax() {
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(checkOverflow);
+      } else {
+        window.setTimeout(checkOverflow, 1200);
+      }
+    }
+
+    hookMathJax();
+    window.addEventListener('resize', checkOverflow);
+  }
+
+  /* 7. Build sticky "On this page" table of contents from h2/h3 headings */
   function buildToc() {
     var tocNav = document.getElementById('page-toc');
     if (!tocNav) return;
@@ -109,6 +167,7 @@
     }
 
     var linksById = {};
+    var firstId = null;
     headings.forEach(function (h) {
       if (h.textContent.trim().toLowerCase() === 'table of contents') return;
       var a = document.createElement('a');
@@ -117,6 +176,7 @@
       a.className = h.tagName === 'H3' ? 'toc-h3' : 'toc-h2';
       tocNav.appendChild(a);
       linksById[h.id] = a;
+      if (!firstId) firstId = h.id;
     });
 
     /* Collapse TOC by default on small viewports */
@@ -126,7 +186,11 @@
     }
 
     if (!('IntersectionObserver' in window)) return;
-    var activeId = null;
+    var activeId = firstId;
+    if (activeId && linksById[activeId]) {
+      linksById[activeId].classList.add('is-active');
+    }
+
     var observer = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -142,7 +206,7 @@
           }
         });
       },
-      { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+      { rootMargin: '-84px 0px -70% 0px', threshold: 0 }
     );
 
     headings.forEach(function (h) {
@@ -154,6 +218,9 @@
     enhanceMermaid();
     enhanceTables();
     enhanceCodeBlocks();
+    enhanceCheckCodes();
+    enhanceCallouts();
+    enhanceInlineMath();
     buildToc();
   }
 
